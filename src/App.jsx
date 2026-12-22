@@ -1,27 +1,49 @@
-import { useRef } from 'react'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import Lenis from 'lenis'
+import { gsap, ScrollTrigger } from './lib/gsap'
+import { TransitionProvider } from './components/Transition'
+import Loader from './components/Loader'
+import Cursor from './components/Cursor'
+import Navbar from './components/Navbar'
+import Footer from './components/Footer'
+import Home from './pages/Home'
+import Destinations from './pages/Destinations'
+import Experiences from './pages/Experiences'
+import About from './pages/About'
+import Gallery from './pages/Gallery'
+import Contact from './pages/Contact'
 
-gsap.registerPlugin(useGSAP)
+export default function App() {
+  const location = useLocation()
 
-function App() {
-  const container = useRef(null)
-
-  useGSAP(
-    () => {
-      gsap.from('.hero-title', { y: 40, opacity: 0, duration: 1, ease: 'power3.out' })
-    },
-    { scope: container }
-  )
+  useEffect(() => {
+    const lenis = new Lenis({ lerp: 0.085 })
+    window.__lenis = lenis
+    lenis.on('scroll', ScrollTrigger.update)
+    const raf = (t) => lenis.raf(t * 1000)
+    gsap.ticker.add(raf)
+    gsap.ticker.lagSmoothing(0)
+    return () => { gsap.ticker.remove(raf); lenis.destroy() }
+  }, [])
 
   return (
-    <main
-      ref={container}
-      className="min-h-screen flex items-center justify-center bg-slate-900 text-white"
-    >
-      <h1 className="hero-title text-5xl font-bold">Travel n Tourism</h1>
-    </main>
+    <TransitionProvider>
+      <Loader />
+      <Cursor />
+      <Navbar />
+      <div key={location.pathname}>
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/destinations" element={<Destinations />} />
+          <Route path="/experiences" element={<Experiences />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/gallery" element={<Gallery />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+        <Footer />
+      </div>
+    </TransitionProvider>
   )
 }
-
-export default App
