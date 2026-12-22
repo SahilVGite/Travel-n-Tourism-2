@@ -54,3 +54,5 @@ body {
 /* Only show focus rings for keyboard users. */
 a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 :focus-visible { outline: 2px solid var(--color-clay); outline-offset: 4px; }
+
+#nl-badge-frame{display: none;}
